@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A casa hoje e depois da reforma</title>
+<meta name="description" content="Oito ângulos da casa de hoje e da reforma proposta, com modelo 3D para navegar.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="A casa hoje e depois da reforma"><meta property="og:description" content="Oito ângulos para comparar e o modelo 3D para navegar."><meta property="og:type" content="website"><meta property="og:image" content="https://rodrigomenguerocha.github.io/casa-antes-e-depois/img/capa.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 17 14 7l16 7v3L14 11 2 20z' fill='%230b5f73'/%3E%3Cpath d='M5 20h22v6H5z' fill='%230b5f73'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{--ink:#10262c;--mut:#4b6168;--line:#d3dee1;--agua:#0b5f73;--m:clamp(16px,4vw,64px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,p{margin:0}
+h1{font-size:clamp(36px,6.4vw,92px);line-height:1;letter-spacing:-.03em;font-weight:700;text-wrap:balance;max-width:13ch}
+h2{font-size:clamp(26px,3vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+p{max-width:52ch;text-wrap:pretty}
+a{color:var(--agua);text-underline-offset:4px}
+.bt{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:0;border-radius:8px;background:var(--agua);color:#fff;font:600 17px/1 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.bt:hover{background:#08495a}
+:focus-visible{outline:3px solid var(--agua);outline-offset:3px}
+.topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px 48px;padding:clamp(28px,5vw,72px) var(--m) clamp(20px,3vw,40px)}
+.topo div{display:grid;gap:18px;justify-items:start;max-width:36ch}
+.ba{--p:50%;position:relative;overflow:hidden;background:#dfe7e9;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ba>div{position:absolute;inset:0}
+.ba .a{clip-path:inset(0 calc(100% - var(--p)) 0 0)}.ba .d{clip-path:inset(0 0 0 var(--p))}
+.ba span{position:absolute;bottom:14px;background:#10262cd9;color:#fff;font-size:15px;font-weight:600;line-height:1;padding:8px 12px;border-radius:6px}
+.ba .a span{left:14px}.ba .d span{right:14px}
+.ba button{position:absolute;top:0;bottom:0;left:var(--p);width:48px;margin-left:-24px;padding:0;border:0;background:none;cursor:ew-resize;touch-action:none}
+.ba button:before{content:"";position:absolute;top:0;bottom:0;left:22.5px;width:3px;background:#fff}
+.ba button:after{content:"";position:absolute;top:50%;left:0;width:48px;height:48px;margin-top:-24px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%2310262c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m18 16-8 8 8 8M30 16l8 8-8 8'/%3E%3C/svg%3E");box-shadow:0 1px 6px #10262c66}
+.ba button:focus-visible{outline:0}.ba button:focus-visible:after{outline:3px solid var(--agua);outline-offset:3px}
+.r169{aspect-ratio:16/9}.r32{aspect-ratio:3/2}.r45{aspect-ratio:4/5}
+section{padding:0 var(--m);margin-top:clamp(56px,8vw,120px)}
+.leg{display:grid;grid-template-columns:1fr 1fr;gap:8px 48px;padding-top:20px}
+#fachada{padding:0;margin:0}#fachada .leg{padding:20px var(--m) 0}#fachada .ba{max-height:86svh;width:100%}
+.lado{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px clamp(24px,5vw,80px);align-items:end}
+.largo{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)}
+.lado .leg{display:grid;grid-template-columns:1fr;padding:0;gap:12px}
+#casa3d{background:var(--ink);color:#fff;padding-block:clamp(40px,6vw,88px)}
+#casa3d .leg{padding:0 0 28px}
+#casa3d a{color:#fff}
+.v{position:relative;height:min(82svh,900px);background:#bcd6e6;overflow:hidden}
+.v img,.v iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.v .bt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;min-height:56px;padding:0 28px;font-size:19px}
+#casa3d .cheia{display:inline-block;padding:14px 0}
+footer{padding:clamp(32px,4vw,56px) var(--m);color:var(--mut);font-size:16px}
+footer p{max-width:70ch}
+@media(max-width:760px){body{font-size:17px}.leg,.lado,.largo{grid-template-columns:1fr}.lado .leg{order:2}section{padding:0}section .leg,.lado .leg{padding:16px var(--m) 0}#fachada .ba{aspect-ratio:4/3}#casa3d .leg{padding:0 var(--m) 20px}.v{height:76svh}#casa3d .cheia{padding:14px var(--m)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="topo"><h1>A casa hoje e depois da reforma</h1>
+<div><p>Oito ângulos da casa atual e da reforma proposta. Arraste a linha para comparar.</p><a class="bt" href="#casa3d">Ver a casa em 3D</a></div></header>
+<main>
+<section id="fachada"><div class="ba r169"><div class="d"><img fetchpriority="high" decoding="async" sizes="100vw" srcset="img/2-fachada-reforma-960.webp 960w, img/2-fachada-reforma-1920.webp 1920w" src="img/2-fachada-reforma-1920.webp" alt="Fachada, depois da reforma"><span>Depois</span></div><div class="a"><img fetchpriority="high" decoding="async" sizes="100vw" srcset="img/2-fachada-hoje-960.webp 960w, img/2-fachada-hoje-1920.webp 1920w" src="img/2-fachada-hoje-1920.webp" alt="Fachada, como é hoje"><span>Hoje</span></div><button type="button" role="slider" aria-label="Comparar fachada: hoje e depois" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button></div><div class="leg"><h2>Fachada</h2><p>A varanda da frente vira parte da sala, com vidro de ponta a ponta. O telhado mantém a forma.</p></div></section>
+<section><div class="ba r169"><div class="d"><img loading="lazy" decoding="async" sizes="100vw" srcset="img/3-sala-reforma-960.webp 960w, img/3-sala-reforma-1920.webp 1920w" src="img/3-sala-reforma-1920.webp" alt="Sala, depois da reforma"><span>Depois</span></div><div class="a"><img loading="lazy" decoding="async" sizes="100vw" srcset="img/3-sala-hoje-960.webp 960w, img/3-sala-hoje-1920.webp 1920w" src="img/3-sala-hoje-1920.webp" alt="Sala, como é hoje"><span>Hoje</span></div><button type="button" role="slider" aria-label="Comparar sala: hoje e depois" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button></div><div class="leg"><h2>Sala</h2><p>Sai o laranja das paredes e do teto. A porta de correr dá lugar a um vão aberto para o espaço gourmet.</p></div></section>
+<section><div class="ba r169"><div class="d"><img loading="lazy" decoding="async" sizes="100vw" srcset="img/5-parrilla-reforma-960.webp 960w, img/5-parrilla-reforma-1920.webp 1920w" src="img/5-parrilla-reforma-1920.webp" alt="Varanda e espaço gourmet, depois da reforma"><span>Depois</span></div><div class="a"><img loading="lazy" decoding="async" sizes="100vw" srcset="img/5-parrilla-hoje-960.webp 960w, img/5-parrilla-hoje-1920.webp 1920w" src="img/5-parrilla-hoje-1920.webp" alt="Varanda e espaço gourmet, como é hoje"><span>Hoje</span></div><button type="button" role="slider" aria-label="Comparar varanda e espaço gourmet: hoje e depois" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button></div><div class="leg"><h2>Da varanda ao gourmet</h2><p>A varanda fechada por venezianas recebe a parrilla, um balcão e uma mesa para dez pessoas. A vista é de quem está na frente do fogo.</p></div></section>
+<section class="lado largo"><div class="ba r32"><div class="d"><img loading="lazy" decoding="async" sizes="(max-width:760px) 100vw, 70vw" srcset="img/8-cozinha-reforma-960.webp 960w, img/8-cozinha-reforma-1920.webp 1920w" src="img/8-cozinha-reforma-1920.webp" alt="Cozinha, depois da reforma"><span>Depois</span></div><div class="a"><img loading="lazy" decoding="async" sizes="(max-width:760px) 100vw, 70vw" srcset="img/8-cozinha-hoje-960.webp 960w, img/8-cozinha-hoje-1920.webp 1920w" src="img/8-cozinha-hoje-1920.webp" alt="Cozinha, como é hoje"><span>Hoje</span></div><button type="button" role="slider" aria-label="Comparar cozinha: hoje e depois" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button></div><div class="leg"><h2>Cozinha</h2><p>A bancada continua em U. Os azulejos e as portas escuras saem, e a madeira clara entra no lugar.</p></div></section>
+<section><div class="ba r169"><div class="d"><img loading="lazy" decoding="async" sizes="100vw" srcset="img/1-lateral-reforma-960.webp 960w, img/1-lateral-reforma-1920.webp 1920w" src="img/1-lateral-reforma-1920.webp" alt="Lateral da casa, de dia, depois da reforma"><span>Depois</span></div><div class="a"><img loading="lazy" decoding="async" sizes="100vw" srcset="img/1-lateral-hoje-960.webp 960w, img/1-lateral-hoje-1920.webp 1920w" src="img/1-lateral-hoje-1920.webp" alt="Lateral da casa, de dia, como é hoje"><span>Hoje</span></div><button type="button" role="slider" aria-label="Comparar lateral da casa, de dia: hoje e depois" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button></div><div class="leg"><h2>Lateral</h2><p>Pedra Caxambu branca nos pilares e guarda-corpo de ferro no andar de cima. A piscina é a mesma de hoje.</p></div></section>
+<section><div class="ba r169"><div class="d"><img loading="lazy" decoding="async" sizes="100vw" srcset="img/4-terraco-reforma-960.webp 960w, img/4-terraco-reforma-1920.webp 1920w" src="img/4-terraco-reforma-1920.webp" alt="Terraço, depois da reforma"><span>Depois</span></div><div class="a"><img loading="lazy" decoding="async" sizes="100vw" srcset="img/4-terraco-hoje-960.webp 960w, img/4-terraco-hoje-1920.webp 1920w" src="img/4-terraco-hoje-1920.webp" alt="Terraço, como é hoje"><span>Hoje</span></div><button type="button" role="slider" aria-label="Comparar terraço: hoje e depois" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button></div><div class="leg"><h2>Terraço</h2><p>Um piso só, dentro e fora, com as juntas alinhadas. O muro da piscina ganha trepadeira.</p></div></section>
+<section><div class="ba r169"><div class="d"><img loading="lazy" decoding="async" sizes="100vw" srcset="img/6-lateral-cozinha-reforma-960.webp 960w, img/6-lateral-cozinha-reforma-1920.webp 1920w" src="img/6-lateral-cozinha-reforma-1920.webp" alt="Lateral da casa, à noite, depois da reforma"><span>Depois</span></div><div class="a"><img loading="lazy" decoding="async" sizes="100vw" srcset="img/6-lateral-cozinha-hoje-960.webp 960w, img/6-lateral-cozinha-hoje-1920.webp 1920w" src="img/6-lateral-cozinha-hoje-1920.webp" alt="Lateral da casa, à noite, como é hoje"><span>Hoje</span></div><button type="button" role="slider" aria-label="Comparar lateral da casa, à noite: hoje e depois" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button></div><div class="leg"><h2>Começo da noite</h2><p>Com vidro no lugar das venezianas do térreo, o jantar e a cozinha aparecem do jardim.</p></div></section>
+<section class="lado"><div class="ba r45"><div class="d"><img loading="lazy" decoding="async" sizes="(max-width:760px) 100vw, 70vw" srcset="img/7-fundos-reforma-960.webp 960w, img/7-fundos-reforma-1920.webp 1920w" src="img/7-fundos-reforma-1920.webp" alt="Fundos, depois da reforma"><span>Depois</span></div><div class="a"><img loading="lazy" decoding="async" sizes="(max-width:760px) 100vw, 70vw" srcset="img/7-fundos-hoje-960.webp 960w, img/7-fundos-hoje-1920.webp 1920w" src="img/7-fundos-hoje-1920.webp" alt="Fundos, como é hoje"><span>Hoje</span></div><button type="button" role="slider" aria-label="Comparar fundos: hoje e depois" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></button></div><div class="leg"><h2>Fundos</h2><p>A churrasqueira vai para a frente da casa. Aqui entram uma suíte e um banheiro para quem está na piscina, e uma parte continua coberta e aberta.</p></div></section>
+<section id="casa3d"><div class="leg"><h2>A casa em 3D</h2><p>Gire, caminhe por dentro, tire o telhado ou meça uma parede. O botão no alto troca a casa atual pela reforma.</p></div>
+<div class="v" id="v"><img src="img/3d.webp" alt="" loading="lazy"><button class="bt" id="abre">Carregar o 3D (16 MB)</button></div><a class="cheia" href="3d/">Abrir em tela cheia</a></section>
+</main>
+<footer><p>Imagens ilustrativas, geradas por inteligência artificial a partir do modelo 3D. O desgaste nas imagens da casa atual também é ilustrativo. As medidas foram tiradas de fotos e não servem para orçamento nem para obra.</p></footer>
+<script>
+document.querySelectorAll('.ba').forEach(b=>{const h=b.querySelector('button');let on=false,v=50;
+const poe=n=>{v=Math.max(0,Math.min(100,n));b.style.setProperty('--p',v+'%');h.setAttribute('aria-valuenow',Math.round(v));h.setAttribute('aria-valuetext',Math.round(v)+'% da casa de hoje')};
+const pos=e=>{const r=b.getBoundingClientRect();poe((e.clientX-r.left)/r.width*100)};
+b.addEventListener('pointerdown',e=>{if(e.button)return;on=true;b.setPointerCapture(e.pointerId);if(e.pointerType=='mouse'){e.preventDefault();h.focus({preventScroll:true});pos(e)}});
+b.addEventListener('pointermove',e=>{if(on)pos(e)});
+for(const t of ['pointerup','pointercancel'])b.addEventListener(t,()=>on=false);
+h.addEventListener('keydown',e=>{const d={ArrowLeft:-4,ArrowDown:-4,ArrowRight:4,ArrowUp:4,Home:-100,End:100}[e.key];if(d){e.preventDefault();poe(v+d)}});poe(50)});
+document.getElementById('abre').onclick=()=>{const f=document.createElement('iframe');f.src='3d/';f.title='Modelo 3D da casa';document.getElementById('v').replaceChildren(f);f.focus()};
+</script></body></html>

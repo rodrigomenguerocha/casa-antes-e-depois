@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light"><head><meta charset="utf-8">
+<title>Casa em 3D interativa</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17211f);--ink:light-dark(#14211f,#f1f5f2);--mut:light-dark(#53625e,#a9b8b3);--line:light-dark(#d5dedb,#34433f);--on:light-dark(#0b6e6e,#5cc8c0);--onink:light-dark(#fff,#0c1716)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 16px}
+h1{font-size:20px;line-height:1.1;margin:0;font-weight:700;flex:1 1 auto}
+button,select{font:600 15px/1 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px;margin:0}.seg button:last-child{border-radius:0 8px 8px 0}
+#modelo button{padding:0 20px}
+main{flex:1;position:relative;background:#bcd6e6;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas.medir{cursor:crosshair}
+#dica{position:absolute;left:12px;top:12px;max-width:min(420px,calc(100% - 24px));margin:0;background:#14211fd9;color:#fff;padding:8px 12px;border-radius:8px;font-size:14px;pointer-events:none}
+#carga{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#bcd6e6;color:#14211f;padding:16px}
+#carga[hidden]{display:none}
+#carga p{margin:0;font-weight:600;max-width:34ch}#carga i{display:block;height:8px;width:min(260px,70vw);background:#fff;border-radius:4px;overflow:hidden;justify-self:center}#carga b{display:block;height:100%;width:0;background:#0b6e6e}
+#cota{position:absolute;transform:translate(-50%,-130%);background:#c4351b;color:#fff;font-weight:700;padding:5px 10px;border-radius:6px;font-size:15px;pointer-events:none;white-space:nowrap}
+#cota[hidden],#setas[hidden]{display:none}
+#setas{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,48px);gap:6px}
+#setas button{padding:0;min-height:48px;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}
+#setas button:first-child{grid-column:2}#setas button:nth-child(2){grid-column:1}
+footer{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 16px}
+label{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:8px}
+input[type=range]{width:130px;height:44px;accent-color:var(--on)}
+output{color:var(--ink);font-weight:600;min-width:64px}
+@media(max-width:720px){header,footer{padding:8px 12px;gap:8px}footer{max-height:38vh;overflow-y:auto}button,select{padding:0 11px;font-size:14px}h1{font-size:18px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<header><h1>Casa em 3D</h1><a id="volta" href="../" style="color:inherit" hidden>Ver antes e depois</a><script>if(top===self)document.getElementById("volta").hidden=false</script>
+<div class="seg" id="modelo" role="group" aria-label="Modelo"><button data-m="atual" aria-pressed="false">Atual</button><button data-m="reforma" aria-pressed="true">Reforma</button></div>
+<div class="seg" id="modo" role="group" aria-label="Modo"><button data-m="girar" aria-pressed="true">Girar</button><button data-m="andar" aria-pressed="false">Caminhar</button><button data-m="medir" aria-pressed="false">Medir</button></div>
+</header>
+<main><canvas id="tela" tabindex="0" aria-label="Modelo 3D da casa"></canvas>
+<p id="dica"></p><div id="cota" hidden></div>
+<div id="setas" hidden><button data-k="w" aria-label="Andar para a frente">↑</button><button data-k="a" aria-label="Andar para a esquerda">←</button><button data-k="s" aria-label="Andar para trás">↓</button><button data-k="d" aria-label="Andar para a direita">→</button></div>
+<div id="carga"><p id="msg">Carregando a reforma</p><i><b id="barra"></b></i></div>
+</main>
+<footer>
+<label for="vista">Ir para <select id="vista"></select></label>
+<div class="seg" id="andar" role="group" aria-label="Partes da casa"><button data-m="tudo" aria-pressed="true">Casa inteira</button><button data-m="superior" aria-pressed="false">Sem telhado</button><button data-m="terreo" aria-pressed="false">Só o térreo</button></div>
+<div class="seg" id="itens" role="group" aria-label="Mostrar"><button data-m="mobiliario" aria-pressed="true">Móveis</button><button data-m="jardim" aria-pressed="true">Plantas</button></div>
+<label for="corte">Cortar em <input type="range" id="corte" min="0.3" max="7.6" step="0.1" value="7.6"><output id="corteV" for="corte">sem corte</output></label>
+</footer>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const $=i=>document.getElementById(i),tela=$('tela'),V=(x,y,z)=>new T.Vector3(x,z,-y);   // medidas do projeto: x largura, y fundo, z altura
+const BYTES={atual:5077560,reforma:11059220},OLHO=1.6;
+// vistas: [nome, modo, de onde, para onde, partes]; altura dos olhos já somada ao piso
+const VISTAS=[['Vista geral','girar',[15,-19,12],[.3,3,1.5],'tudo'],['Planta do térreo','girar',[.7,2.1,42],[.7,2.2,0],'terreo'],['Planta do andar de cima','girar',[.7,6.4,30],[.7,6.5,3],'superior'],
+['Rua','andar',[4.5,-14.5,1.55],[.6,-5,2],'tudo'],['Corredor lateral','andar',[-4.6,-8.7,1.55],[-4.6,0,1.35],'tudo'],['Sala','andar',[-2.2,-6.2,1.6],[1.2,-2.2,1.35],'tudo'],['Varanda ou gourmet','andar',[2.9,-2.1,1.6],[6,-6.2,1.2],'tudo'],['Jantar','andar',[-1,.6,1.6],[-4.6,3.6,1.1],'tudo'],['Cozinha','andar',[-.4,5.8,1.6],[-5.4,5.8,1.2],'tudo'],['Piscina','andar',[5.9,15.2,1.6],[1.2,1.5,2.3],'tudo'],['Fundos','andar',[4,14.3,1.6],[-2.5,15.6,1.2],'tudo'],
+['Suíte de frente','andar',[-2.9,2.8,4.45],[-1.2,.5,3.55],'tudo'],['Varanda de cima','andar',[1,16.2,4.45],[.9,0,3.9],'tudo']];
+const DICA={girar:'Arraste para girar, role para aproximar e use o botão direito ou dois dedos para deslocar.',andar:'Arraste para olhar em volta. Ande com as setas ou W, A, S, D. Dois cliques no piso levam você até lá.',medir:'Clique em dois pontos para medir. As medidas vêm de fotos: margem de 5% por fora e 10% por dentro.'};
+if(matchMedia('(pointer:coarse)').matches){DICA.girar='Arraste para girar. Com dois dedos, aproxime ou desloque.';DICA.andar='Arraste para olhar em volta e ande com as setas. Dois toques no piso levam você até lá.';DICA.medir=DICA.medir.replace('Clique','Toque')}
+let R;
+try{R=new T.WebGLRenderer({canvas:tela,antialias:true})}catch(e){$('msg').textContent='Este navegador não conseguiu abrir o 3D. Tente no Chrome ou no Safari atualizados.';throw e}
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
+R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=.82;
+const C=new T.Scene();C.background=new T.Color('#bcd6e6');C.fog=new T.Fog('#bcd6e6',60,140);
+{ // luz do céu: um domo em degradê vira o ambiente
+  const s=new T.Scene(),g=new T.SphereGeometry(10,32,16),c=[],p=g.attributes.position,a=new T.Color('#eeeae4'),b=new T.Color('#ffffff'),d=new T.Color('#dde6ee');
+  for(let i=0;i<p.count;i++){const h=p.getY(i)/10,k=h<0?b.clone().lerp(a,Math.min(1,-h*3)):b.clone().lerp(d,Math.min(1,h*1.6));c.push(k.r,k.g,k.b)}
+  g.setAttribute('color',new T.Float32BufferAttribute(c,3));s.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})));
+  const pm=new T.PMREMGenerator(R);C.environment=pm.fromScene(s).texture;C.environmentIntensity=.85}
+const sol=new T.DirectionalLight('#fff1dc',3.2);sol.position.set(15,30,15.6);sol.target.position.set(1,0,-3);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);sol.shadow.bias=-.0004;sol.shadow.normalBias=.03;
+Object.assign(sol.shadow.camera,{left:-19,right:19,top:19,bottom:-19,near:1,far:80});C.add(sol,sol.target);
+const chao=new T.Mesh(new T.CircleGeometry(140,48).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:'#a9ab98',roughness:1}));chao.position.y=-.42;C.add(chao);
+const cam=new T.PerspectiveCamera(50,1,.08,300),orb=new OrbitControls(cam,tela);orb.enableDamping=true;orb.dampingFactor=.1;orb.maxDistance=70;orb.minDistance=.6;orb.maxPolarAngle=1.55;
+const plano=new T.Plane(new T.Vector3(0,-1,0),99),est={modelo:'reforma',modo:'girar',partes:'tudo',mobiliario:true,jardim:true,corte:7.6},M={},tecla={};
+let sujo=3,rumo={yaw:0,pitch:0,pes:0},voo=null,pts=[];
+const pede=()=>{sujo=3};
+const marca=new T.Group();C.add(marca);
+// ---- modelos
+const VIDRO={'Vidro':.22,'Vidro novo':.16,'Vidro fosco':.8,'Vidro ambar':.5,'Agua':.75,'Agua nova':.75};
+function carrega(n,mostra){
+  if(M[n])return M[n];
+  const L=new GLTFLoader();L.register(p=>{p.textureLoader=new T.TextureLoader();return{name:'texturas'}});   // imagem comum em vez de fetch de blob
+  return M[n]=new Promise((ok,ruim)=>L.load(n+'.glb',g=>{
+    const o=g.scene;o.visible=false;
+    o.traverse(x=>{if(x.userData.camada)x.userData.c=x.userData.camada;if(!x.isMesh)return;
+      let q=x;while(q&&!q.userData.camada)q=q.parent;x.userData.c=q?q.userData.camada:'casa';x.userData.n=(q||x).name.replace(/_/g,' ');
+      if(/^Escada/.test(x.userData.n))x.userData.c='casa';
+      for(const m of [].concat(x.material)){if(m.map)m.map.anisotropy=8;const a=VIDRO[m.name.replace(/_/g,' ').replace(/\.\d+$/,'')];
+        if(a){m.transparent=true;m.opacity=a;m.depthWrite=false;m.transmission=0;m.roughness=Math.max(m.roughness,.05)}
+        x.castShadow=x.castShadow||!a;x.receiveShadow=true}
+    });
+    C.add(o);ok(o)},e=>{if(mostra)$('barra').style.width=Math.min(98,e.loaded/BYTES[n]*100)+'%'},ruim)).catch(e=>{delete M[n];throw e})}
+let casa=null;
+async function troca(n){
+  est.modelo=n;marcaBt('modelo',n);
+  if(!M[n]?.pronto){$('carga').hidden=false;$('barra').style.width='0';$('msg').textContent=n=='atual'?'Carregando a casa atual':'Carregando a reforma'}
+  try{const o=await carrega(n,true);M[n].pronto=true;if(est.modelo!=n)return;if(casa)casa.visible=false;casa=o;o.visible=true;$('carga').hidden=true;limpa();filtra()}
+  catch(e){console.error(e);$('msg').textContent='Não deu para carregar o modelo. Confira a conexão e escolha Atual ou Reforma de novo.'}}
+function filtra(){
+  if(!casa)return;
+  casa.traverse(x=>{if(!x.isMesh)return;const c=x.userData.c;x.visible=!(c=='telhado'&&est.partes!='tudo'||c=='superior'&&est.partes=='terreo'||c=='mobiliario'&&!est.mobiliario||c=='jardim'&&!est.jardim)});
+  const h=est.corte>=7.6?null:est.corte;R.clippingPlanes=h?[plano]:[];plano.constant=h||99;$('corteV').textContent=h?h.toFixed(1).replace('.',',')+' m':'sem corte';
+  R.shadowMap.needsUpdate=true;pede()}
+// ---- interface
+const marcaBt=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==v));
+const clica=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(b.dataset.m)});
+function partes(v){est.partes=v;marcaBt('andar',v);filtra()}
+function modo(m){
+  const antes=est.modo;est.modo=m;marcaBt('modo',m);$('dica').textContent=DICA[m];tela.classList.toggle('medir',m=='medir');$('setas').hidden=m!='andar';
+  if(m!='medir')limpa();
+  if(m=='andar'&&antes!='andar'){const d=cam.getWorldDirection(new T.Vector3());rumo.yaw=Math.atan2(-d.x,-d.z);rumo.pitch=0;
+    if(cam.position.y>6||cam.position.length()>16)return vai(5);
+    rumo.pes=piso(cam.position.x,cam.position.z,cam.position.y)??0;poe()}
+  if(m!='andar'&&antes=='andar'){orb.target.copy(cam.position).addScaledVector(cam.getWorldDirection(new T.Vector3()),2.5)}
+  orb.enabled=m!='andar';ajusta()}
+function vai(i){const [,m,a,b,p]=VISTAS[i];$('vista').value=i;est.corte=7.6;$('corte').value=7.6;voo=null;cam.position.copy(V(...a));const alvo=V(...b);
+  est.modo=m;orb.enabled=m!='andar';marcaBt('modo',m);$('dica').textContent=DICA[m];tela.classList.remove('medir');$('setas').hidden=m!='andar';limpa();
+  cam.fov=m=='andar'?68:50;ajusta();partes(p);
+  if(m=='andar'){const d=alvo.sub(cam.position).normalize();rumo.yaw=Math.atan2(-d.x,-d.z);rumo.pitch=Math.asin(d.y);rumo.pes=a[2]-OLHO;poe()}
+  else{const e=cam.aspect<1?1/cam.aspect:1;cam.position.sub(alvo).multiplyScalar(Math.min(e,1.9)).add(alvo);orb.target.copy(alvo);orb.update()}}
+$('vista').innerHTML=VISTAS.map((v,i)=>`<option value="${i}">${v[0]}</option>`).join('');
+$('vista').onchange=e=>vai(+e.target.value);
+clica('modelo',troca);clica('modo',modo);clica('andar',partes);
+clica('itens',k=>{est[k]=!est[k];$('itens').querySelector(`[data-m=${k}]`).setAttribute('aria-pressed',est[k]);filtra()});
+$('corte').oninput=e=>{est.corte=+e.target.value;filtra()};
+// ---- raios: piso, dois cliques e medida
+const raio=new T.Raycaster(),NAO=/^(Suite|Quartos|Venezianas|Esquadrias|Brises|Guarda|Cortinas|Banheiro|Vigas|Telhas|Vergas|Forro)/;
+const some=h=>h.point.y<=plano.constant;
+function piso(x,z,y){if(!casa)return null;const L=[];casa.traverse(o=>{if(o.isMesh&&o.visible&&!/mobiliario|jardim|telhado/.test(o.userData.c)&&!NAO.test(o.userData.n))L.push(o)});
+  raio.set(new T.Vector3(x,y,z),new T.Vector3(0,-1,0));raio.far=12;const h=raio.intersectObjects(L,false).find(some);return h?h.point.y:null}
+function mira(e){const r=tela.getBoundingClientRect();raio.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);raio.far=200;const L=[];casa?.traverse(o=>{if(o.isMesh&&o.visible)L.push(o)});return raio.intersectObjects(L,false).find(some)}
+function limpa(){pts=[];marca.clear();$('cota').hidden=true;pede()}
+const tinta=new T.MeshBasicMaterial({color:'#c4351b',depthTest:false,transparent:true,toneMapped:false});
+function ponto(p){if(pts.length>1)limpa();pts.push(p);const b=new T.Mesh(new T.SphereGeometry(1,16,12),tinta);b.position.copy(p);b.renderOrder=9;b.userData.bola=true;marca.add(b);
+  if(pts.length==2){const l=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:'#c4351b',depthTest:false,transparent:true,toneMapped:false}));l.renderOrder=9;marca.add(l);
+    const f=v=>v.toFixed(2).replace('.',','),d=pts[0].distanceTo(pts[1]),h=Math.abs(pts[0].y-pts[1].y),p=Math.hypot(pts[0].x-pts[1].x,pts[0].z-pts[1].z);
+    $('cota').textContent=f(d)+' m'+(h>.05&&p>.05?` (${f(p)} no piso, ${f(h)} de altura)`:'');$('cota').hidden=false}
+  pede()}
+// ---- toque e teclado
+let ini=null,ult=0,dedos=new Map();
+tela.addEventListener('pointerdown',e=>{tela.focus({preventScroll:true});dedos.set(e.pointerId,e);ini={x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,t:e.timeStamp};if(est.modo=='andar')tela.setPointerCapture(e.pointerId)});
+tela.addEventListener('pointermove',e=>{pede();if(est.modo!='andar'||!ini||!dedos.has(e.pointerId))return;const k=.0042;rumo.yaw+=(e.clientX-ini.px)*k;rumo.pitch=Math.max(-1.35,Math.min(1.35,rumo.pitch+(e.clientY-ini.py)*k));ini.px=e.clientX;ini.py=e.clientY;poe()});
+const solta=e=>{dedos.delete(e.pointerId);if(!ini)return;const parado=Math.hypot(e.clientX-ini.x,e.clientY-ini.y)<6&&e.type=='pointerup'&&e.button==0;if(!dedos.size)ini=null;if(!parado)return;
+  if(est.modo=='medir'){const h=mira(e);if(h)ponto(h.point.clone())}
+  else if(est.modo=='andar'){if(e.timeStamp-ult<380){const h=mira(e);if(h){const d=cam.position.clone().sub(h.point).setY(0).normalize().multiplyScalar(.4),x=h.point.x+d.x*(h.face&&Math.abs(h.face.normal.y)<.5),z=h.point.z+d.z*(h.face&&Math.abs(h.face.normal.y)<.5);voo={de:cam.position.clone(),ate:new T.Vector3(x,(piso(x,z,h.point.y+.7)??h.point.y)+OLHO,z),k:0}}}ult=e.timeStamp}};
+tela.addEventListener('pointerup',solta);tela.addEventListener('pointercancel',solta);
+tela.addEventListener('wheel',e=>{if(est.modo!='andar')return pede();e.preventDefault();anda(0,-Math.sign(e.deltaY)*.25)},{passive:false});
+const MAPA={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d',w:'w',a:'a',s:'s',d:'d',shift:'shift'};
+addEventListener('keydown',e=>{const k=MAPA[e.key.toLowerCase()];if(est.modo!='andar'||!k||/SELECT|INPUT/.test(document.activeElement.tagName)||e.metaKey||e.ctrlKey)return;voo=null;if(k!='shift'){e.preventDefault();if(!e.repeat)anda(k=='d'?.15:k=='a'?-.15:0,k=='w'?.15:k=='s'?-.15:0)}tecla[k]=true;pede()});
+addEventListener('keyup',e=>{const k=MAPA[e.key.toLowerCase()];if(k)tecla[k]=false});addEventListener('blur',()=>{for(const k in tecla)tecla[k]=false});
+$('setas').querySelectorAll('button').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);tecla[b.dataset.k]=true;voo=null;pede()};b.onpointerup=b.onpointercancel=()=>{tecla[b.dataset.k]=false};b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(!e.detail)b.dataset.k=='w'||b.dataset.k=='s'?anda(0,b.dataset.k=='w'?.4:-.4):anda(b.dataset.k=='d'?.4:-.4,0)}});
+const poe=()=>{cam.rotation.set(rumo.pitch,rumo.yaw,0,'YXZ');pede()};
+function anda(lado,frente){const s=Math.sin(rumo.yaw),c=Math.cos(rumo.yaw),p=cam.position;p.x=Math.max(-14,Math.min(14,p.x+lado*c-frente*s));p.z=Math.max(-26,Math.min(26,p.z-lado*s-frente*c));
+  const f=piso(p.x,p.z,rumo.pes+.6);if(f!=null)rumo.pes=f;pede()}
+// ---- quadro
+function ajusta(){R.toneMappingExposure=est.modo=='andar'?1:.82;const w=tela.clientWidth,h=tela.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();pede()}
+const obs=new ResizeObserver(ajusta);obs.observe(tela.parentElement);
+let t0=performance.now();const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches,q=new T.Vector3();
+function quadro(t){requestAnimationFrame(quadro);const dt=Math.min(.05,(t-t0)/1000);t0=t;
+  if(est.modo=='andar'){
+    if(voo){voo.k=calmo?1:Math.min(1,voo.k+dt/.8);const e=voo.k*voo.k*(3-2*voo.k);cam.position.lerpVectors(voo.de,voo.ate,e);rumo.pes=cam.position.y-OLHO;pede();if(voo.k==1)voo=null}
+    else{const v=(tecla.shift?4.5:2.2)*dt,l=(tecla.d?1:0)-(tecla.a?1:0),f=(tecla.w?1:0)-(tecla.s?1:0);if(l||f)anda(l*v,f*v);
+      const y=rumo.pes+OLHO,d=y-cam.position.y;if(Math.abs(d)>.002){cam.position.y+=d*Math.min(1,dt*10);pede()}}}
+  else if(orb.update())pede();
+  if(sujo<=0)return;sujo--;
+  marca.children.forEach(b=>{if(b.userData.bola)b.scale.setScalar(cam.position.distanceTo(b.position)*.007)});
+  R.render(C,cam);
+  if(pts.length==2){q.copy(pts[0]).add(pts[1]).multiplyScalar(.5).project(cam);$('cota').style.left=(q.x+1)/2*tela.clientWidth+'px';$('cota').style.top=(1-q.y)/2*tela.clientHeight+'px';$('cota').style.visibility=q.z<1?'':'hidden'}}
+ajusta();vai(0);requestAnimationFrame(quadro);
+troca('reforma').then(()=>carrega('atual').then(()=>{M.atual.pronto=true}).catch(()=>{}));
+</script></body></html>
